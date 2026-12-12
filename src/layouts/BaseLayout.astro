@@ -1,0 +1,273 @@
+---
+import "../styles/index.css";
+
+interface Props {
+  title: string;
+  description: string;
+  currentPath?: string;
+}
+
+const { title, description, currentPath = Astro.url.pathname } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div style="display: flex; align-items: center; gap: 1.5rem;">
+          <a id="nav-brand-home" href="/" class="brand-link">
+            <span class="brand-mark">App</span>
+            <span>软件与命令行图鉴</span>
+          </a>
+
+          <nav class="nav-links" aria-label="主导航">
+            <a
+              id="nav-link-catalog"
+              href="/"
+              class="nav-link"
+              aria-current={currentPath === "/" ? "page" : undefined}
+            >
+              软件库
+            </a>
+            <a
+              id="nav-link-cli"
+              href="/cli"
+              class="nav-link"
+              aria-current={currentPath.startsWith("/cli") ? "page" : undefined}
+            >
+              CLI 命令大全
+            </a>
+            <a
+              id="nav-link-guide"
+              href="/guide"
+              class="nav-link"
+              aria-current={
+                currentPath.startsWith("/guide") ? "page" : undefined
+              }
+            >
+              正版下载防坑指南
+            </a>
+          </nav>
+        </div>
+
+        <button
+          id="global-search-trigger"
+          type="button"
+          class="search-trigger-btn"
+          aria-haspopup="dialog"
+          aria-controls="global-search-modal"
+        >
+          <span>全站搜软件 / 命令 / 参数...</span>
+          <kbd class="kbd-hint">Ctrl K</kbd>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>软件与命令行图鉴</strong> · 只收录唯一正版官网与开源包仓库校验源（Winget · Homebrew · Flathub · tldr · Fig）
+        </div>
+        <div>拒绝捆绑安装器 · 拒绝付费套壳李鬼站</div>
+      </div>
+    </footer>
+
+    <!-- Global Full-Text Search Modal (Pagefind WASM + Dev JSON Fallback) -->
+    <div
+      id="global-search-modal"
+      class="search-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="全站软件与命令检索"
+      hidden
+    >
+      <div class="search-modal-box">
+        <div class="search-modal-head">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="global-search-input"
+            type="search"
+            class="search-modal-input"
+            placeholder="输入软件名、命令（如 ffmpeg、tar、rg）或参数作用..."
+            autocomplete="off"
+          />
+          <button
+            id="global-search-close"
+            type="button"
+            class="segment-btn"
+            aria-label="关闭搜索窗口"
+          >
+            ESC
+          </button>
+        </div>
+        <div id="global-search-results" class="search-modal-results">
+          <div style="font-size: 0.85rem; color: var(--ink-muted); padding: 0.5rem 0;">
+            支持全文检索所有软件用途、官方下载命令、CLI 实战示例及子命令参数。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        const modal = document.getElementById("global-search-modal");
+        const trigger = document.getElementById("global-search-trigger");
+        const closeBtn = document.getElementById("global-search-close");
+        const input = document.getElementById("global-search-input");
+        const resultsEl = document.getElementById("global-search-results");
+
+        let pagefindApi = null;
+        let pagefindTried = false;
+        let fallbackItems = null;
+
+        async function ensureSearchEngine() {
+          if (pagefindApi || fallbackItems) return;
+          if (!pagefindTried) {
+            pagefindTried = true;
+            try {
+              const pfPath = "/pagefind/pagefind.js";
+              const pf = await import(pfPath);
+              await pf.init();
+              pagefindApi = pf;
+              return;
+            } catch {
+              // In `astro dev`, /pagefind/pagefind.js is generated post-build; fall back to /search-index.json
+            }
+          }
+          if (!fallbackItems) {
+            try {
+              const res = await fetch("/search-index.json");
+              if (res.ok) fallbackItems = await res.json();
+            } catch {
+              fallbackItems = [];
+            }
+          }
+        }
+
+        function openModal() {
+          if (!modal) return;
+          modal.hidden = false;
+          ensureSearchEngine();
+          setTimeout(() => input && input.focus(), 20);
+        }
+
+        function closeModal() {
+          if (!modal) return;
+          modal.hidden = true;
+        }
+
+        trigger && trigger.addEventListener("click", openModal);
+        closeBtn && closeBtn.addEventListener("click", closeModal);
+        modal &&
+          modal.addEventListener("click", (e) => {
+            if (e.target === modal) closeModal();
+          });
+
+        document.addEventListener("keydown", (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            modal && modal.hidden ? openModal() : closeModal();
+          } else if (e.key === "Escape" && modal && !modal.hidden) {
+            closeModal();
+          }
+        });
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        }
+
+        let seq = 0;
+        input &&
+          input.addEventListener("input", async () => {
+            const q = input.value.trim();
+            const mySeq = ++seq;
+            if (!resultsEl) return;
+
+            if (!q) {
+              resultsEl.innerHTML =
+                '<div style="font-size:0.85rem;color:var(--ink-muted);padding:0.5rem 0;">输入关键词检索软件、正版安装命令或 CLI 参数用法...</div>';
+              return;
+            }
+
+            await ensureSearchEngine();
+            if (mySeq !== seq) return;
+
+            if (pagefindApi) {
+              const search = await pagefindApi.search(q);
+              if (mySeq !== seq) return;
+              const top = await Promise.all(
+                search.results.slice(0, 10).map((r) => r.data()),
+              );
+              if (top.length === 0) {
+                resultsEl.innerHTML =
+                  '<div style="font-size:0.88rem;color:var(--ink-muted);padding:0.5rem 0;">未找到相关结果。</div>';
+                return;
+              }
+              resultsEl.innerHTML = top
+                .map(
+                  (item) =>
+                    `<a class="pf-hit-link" href="${item.url}">
+                      <div class="pf-hit-title">${escapeHtml(item.meta?.title || item.url)}</div>
+                      <div class="pf-hit-excerpt">${item.excerpt}</div>
+                    </a>`,
+                )
+                .join("");
+              return;
+            }
+
+            const lower = q.toLowerCase();
+            const matches = (fallbackItems || [])
+              .filter((it) => it.keywords.includes(lower))
+              .slice(0, 10);
+
+            if (matches.length === 0) {
+              resultsEl.innerHTML =
+                '<div style="font-size:0.88rem;color:var(--ink-muted);padding:0.5rem 0;">未找到相关结果。</div>';
+              return;
+            }
+            resultsEl.innerHTML = matches
+              .map(
+                (it) =>
+                  `<a class="pf-hit-link" href="${it.url}">
+                    <div class="pf-hit-title">${escapeHtml(it.title)}</div>
+                    <div class="pf-hit-excerpt">${escapeHtml(it.summary)}</div>
+                  </a>`,
+              )
+              .join("");
+          });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,141 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getAllApps, getCategoryMeta } from "../lib/catalog";
+
+const cliApps = getAllApps().filter((a) => Boolean(a.cli));
+---
+
+<BaseLayout
+  title="CLI 命令行工具大全与常用命令速查 — 软件与命令行图鉴"
+  description="汇总 50+ 款高频命令行工具（git、ffmpeg、curl、rg、jq、docker、tar、ssh 等）的作用介绍、实战示例与子命令参数字典。"
+>
+  <section class="hero-section">
+    <div class="container hero-layout">
+      <div>
+        <h1 class="hero-title">CLI 命令行工具速查索引</h1>
+        <p class="hero-lead">
+          不用死记硬背冗长的英文 <code>man</code> 手册。这里汇总了 <strong>{cliApps.length} 款</strong>最常用命令行工具与混合桌面软件的 CLI 命令、高频实战范例与参数字典。
+        </p>
+      </div>
+
+      <div class="hero-principles">
+        <div class="principle-row">
+          <span class="principle-label">实战场景来源</span>
+          <span class="principle-value">tldr-pages 中文与通用知识库</span>
+        </div>
+        <div class="principle-row">
+          <span class="principle-label">子命令与参数树</span>
+          <span class="principle-value">withfig/autocomplete 补全规范</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="explorer-section">
+    <div class="container">
+      <div class="filter-toolbar" style="margin-bottom: 1.5rem;">
+        <div class="toolbar-top">
+          <div class="search-input-wrap">
+            <svg
+              class="search-input-icon"
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              id="cli-directory-search"
+              type="search"
+              class="search-input"
+              placeholder="快速筛选命令名（如 git、rg、jq、ffmpeg、tar、ssh）或用途..."
+            />
+          </div>
+        </div>
+      </div>
+
+      <div id="cli-directory-grid" class="apps-grid">
+        {
+          cliApps.map((app) => {
+            const cli = app.cli!;
+            const firstEx = cli.examples[0];
+            const cat = getCategoryMeta(app.category);
+            const searchKey = [
+              cli.binary,
+              app.name,
+              app.taglineZh,
+              ...app.tags,
+            ]
+              .join(" ")
+              .toLowerCase();
+
+            return (
+              <a
+                id={`cli-card-${app.slug}`}
+                href={`/app/${app.slug}#heading-cli`}
+                class="app-card cli-dir-card"
+                data-search={searchKey}
+              >
+                <div>
+                  <div class="app-title-row" style="justify-content: space-between;">
+                    <span class="badge badge-cli" style="font-size: 0.88rem; padding: 0.2rem 0.6rem;">
+                      $ {cli.binary}
+                    </span>
+                    <span class="badge badge-neutral">{cat.shortName}</span>
+                  </div>
+
+                  <h2 class="app-name" style="margin-top: 0.65rem;">
+                    {app.name}
+                  </h2>
+                  <p class="app-tagline">{app.taglineZh}</p>
+
+                  {firstEx && (
+                    <div
+                      style="margin-top: 0.75rem; padding: 0.55rem 0.75rem; border-radius: 6px; background: var(--bg-terminal); color: var(--ink-terminal); font-size: 0.78rem; font-family: var(--font-mono); overflow-x: auto; white-space: nowrap;"
+                      title={firstEx.description}
+                    >
+                      {firstEx.command.replace(/\{\{([^}]+)\}\}/g, "<$1>")}
+                    </div>
+                  )}
+                </div>
+
+                <div class="app-card-foot">
+                  <div style="color: var(--ink-muted); font-size: 0.78rem;">
+                    {cli.examples.length} 个示例
+                    {cli.subcommands.length > 0
+                      ? ` · ${cli.subcommands.length} 个子命令`
+                      : ""}
+                    {cli.options.length > 0
+                      ? ` · ${cli.options.length} 个参数`
+                      : ""}
+                  </div>
+                  <span class="card-action-hint">完整命令手册 →</span>
+                </div>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const input = document.getElementById("cli-directory-search");
+      const cards = Array.from(document.querySelectorAll(".cli-dir-card"));
+      if (!input) return;
+      input.addEventListener("input", () => {
+        const q = input.value.trim().toLowerCase();
+        for (const card of cards) {
+          const hay = card.getAttribute("data-search") || "";
+          card.style.display = !q || hay.includes(q) ? "" : "none";
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

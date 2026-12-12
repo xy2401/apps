@@ -1,0 +1,91 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="电脑软件正版下载防坑与 CLI 入门指南 — 软件与命令行图鉴"
+  description="手把手教你避开搜索引擎李鬼广告、捆绑高速下载器与山寨收费软件，掌握 Windows Winget、macOS Homebrew 与 CLI 命令行阅读技巧。"
+>
+  <article data-pagefind-body>
+    <section class="hero-section">
+      <div class="container">
+        <h1 class="hero-title">去哪里下载软件才不踩坑？一文看懂正版渠道与命令行</h1>
+        <p class="hero-lead">
+          很多电脑卡顿、桌面弹广告、莫名被扣会员费，根源都是在搜索引擎点进了<strong>伪造官网</strong>或<strong>第三方高速下载器</strong>。掌握下面 3 条原则，终身告别流氓捆绑软件。
+        </p>
+      </div>
+    </section>
+
+    <section class="explorer-section">
+      <div class="container" style="max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem;">
+        <div class="app-card" style="padding: 1.65rem;">
+          <h2 class="section-heading" style="margin-bottom: 0.65rem;">
+            1. 为什么网上搜软件总下到“全家桶”或收费山寨版？
+          </h2>
+          <p class="prose-summary">
+            像 <a href="/app/7zip" style="color: var(--accent-primary); font-weight: 600;">7-Zip</a>、<a href="/app/vlc" style="color: var(--accent-primary); font-weight: 600;">VLC</a>、<a href="/app/obs-studio" style="color: var(--accent-primary); font-weight: 600;">OBS Studio</a>、<a href="/app/potplayer" style="color: var(--accent-primary); font-weight: 600;">PotPlayer</a> 这类免费好用的良心软件，官方从不买竞价广告。而山寨公司会专门购买搜索排名前列的“XX中文官网”广告词，把原本完全免费的开源软件套上一层付费壳，要求扫码开 VIP 才能解压或去水印。
+          </p>
+          <div class="safety-banner">
+            <span aria-hidden="true">✓</span>
+            <div>
+              <strong>防骗铁律：只看域名 + 拒绝几 MB 的“高速下载器”</strong>
+              真正软件安装包文件名通常带有明确版本号与架构（如 <code>7z2409-x64.exe</code>、<code>VLC-3.0.21-arm64.dmg</code>）。凡是下下来叫 <code>xxx_setup_fast_12345.exe</code> 且体积只有 1~3MB 的在线安装器，立刻删除！
+            </div>
+          </div>
+        </div>
+
+        <div class="app-card" style="padding: 1.65rem;">
+          <h2 class="section-heading" style="margin-bottom: 0.65rem;">
+            2. 比找官网更省心的官方正版渠道：系统包管理器
+          </h2>
+          <p class="prose-summary" style="margin-bottom: 1rem;">
+            现代操作系统都自带或拥有开源社区严格审核的<strong>官方包仓库</strong>。每款软件的下载链接和文件哈希值（SHA256）都公开在 GitHub 上接受全球开发者审查，一行命令自动从原厂服务器拉取纯净安装包：
+          </p>
+
+          <div style="display: flex; flex-direction: column; gap: 0.9rem;">
+            <div>
+              <strong style="font-size: 0.92rem;">Windows 10 / 11 自带 Winget（无需额外安装，打开终端直接敲）：</strong>
+              <div class="cmd-copy-box" style="margin-top: 0.4rem;">
+                <code>winget install --id 7zip.7zip -e</code>
+              </div>
+            </div>
+
+            <div>
+              <strong style="font-size: 0.92rem;">macOS 标配 Homebrew（同时管理桌面 App 与 CLI 工具）：</strong>
+              <div class="cmd-copy-box" style="margin-top: 0.4rem;">
+                <code>brew install --cask visual-studio-code</code>
+              </div>
+            </div>
+
+            <div>
+              <strong style="font-size: 0.92rem;">Linux 跨发行版通用 Flathub：</strong>
+              <div class="cmd-copy-box" style="margin-top: 0.4rem;">
+                <code>flatpak install flathub org.videolan.VLC</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-card" style="padding: 1.65rem;">
+          <h2 class="section-heading" style="margin-bottom: 0.65rem;">
+            3. 零基础怎么看懂本站的 CLI 命令说明书？
+          </h2>
+          <p class="prose-summary" style="margin-bottom: 1rem;">
+            命令行工具（CLI）通常由三部分拼起来：<strong>主命令 + 子命令 + 参数选项（Flags）</strong>。看懂下面三个符号就能举一反三：
+          </p>
+          <ul style="margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; color: var(--ink-secondary);">
+            <li>
+              <strong><code>$</code> 符号</strong>：仅代表这是一条在终端（如 <a href="/app/windows-terminal" style="color: var(--accent-primary); font-weight: 600;">Windows Terminal</a> 或 macOS 终端）里输入的命令，复制时<strong>不要</strong>把 <code>$</code> 敲进去。
+            </li>
+            <li>
+              <strong><code>&lt;路径或文件名&gt;</code> 黄色占位符</strong>：代表这里要换成你自己的真实文件，例如 <code>ffmpeg -i &lt;input.mov&gt; &lt;output.mp4&gt;</code> 实际输入为 <code>ffmpeg -i demo.mov demo.mp4</code>。
+            </li>
+            <li>
+              <strong><code>-短参数</code> 与 <code>--长参数</code></strong>：很多开关既有简写也有全称，例如 <code>-v</code> 和 <code>--version</code> 作用完全相同，都是查看当前软件版本号。
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

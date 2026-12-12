@@ -1,0 +1,44 @@
+---
+import CatalogExplorer from "../components/CatalogExplorer";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { loadCatalog } from "../lib/catalog";
+
+const catalog = loadCatalog();
+---
+
+<BaseLayout
+  title="软件与命令行图鉴 — 认识好软件、认准唯一正版下载、查清 CLI 命令作用"
+  description="面向普通电脑用户与开发者的软件说明书：精选 120+ 款主流桌面软件与必装 CLI 命令行工具，提供唯一官方主页、Winget/Homebrew 原厂直链与中文命令速查。"
+>
+  <section class="hero-section">
+    <div class="container hero-layout">
+      <div>
+        <h1 class="hero-title">知道装什么好软件，认准去哪安全下载，看懂每条命令的作用。</h1>
+        <p class="hero-lead">
+          不用再在搜索引擎广告和套壳下载站里踩坑。这里汇总了常用电脑软件的通俗用途说明、经过开源包仓库校验的<strong>官方原厂安装包直链</strong>，以及<strong>命令行（CLI）高频实战速查字典</strong>。
+        </p>
+      </div>
+
+      <div class="hero-principles" aria-label="图鉴收录数据统计">
+        <div class="principle-row">
+          <span class="principle-label">已收录精选软件与工具</span>
+          <span class="principle-value">{catalog.totalApps} 款（7 大高频场景）</span>
+        </div>
+        <div class="principle-row">
+          <span class="principle-label">原厂直链安装包 &amp; SHA256</span>
+          <span class="principle-value">{catalog.totalInstallers} 个官方直链校验源</span>
+        </div>
+        <div class="principle-row">
+          <span class="principle-label">交互式 CLI 命令手册</span>
+          <span class="principle-value">{catalog.totalWithCli} 份（融合 tldr + Fig 字典）</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="explorer-section">
+    <div class="container">
+      <CatalogExplorer client:load apps={catalog.apps} />
+    </div>
+  </section>
+</BaseLayout>
