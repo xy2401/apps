@@ -1,0 +1,11 @@
+---
+import AppDetailView from "../../components/AppDetailView";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="软件详情与命令手册 — 软件与命令行图鉴"
+  description="查看跨平台软件简介、多源安装命令、安装包直链、GitHub 风格版本更新日历及 CLI 命令参数字典。"
+>
+  <AppDetailView client:load />
+</BaseLayout>

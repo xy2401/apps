@@ -9,7 +9,7 @@
     "dev": "astro dev",
     "sync": "tsx scripts/build-catalog.ts",
     "sync:force": "tsx scripts/build-catalog.ts --force",
-    "build": "astro build && pagefind --site dist --output-subdir pagefind",
+    "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
   },

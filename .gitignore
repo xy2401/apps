@@ -23,6 +23,8 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# pipeline raw HTTP cache
+# pipeline raw HTTP cache & generated shards
 data/.cache/
+public/pagefind/
+public/data/
 

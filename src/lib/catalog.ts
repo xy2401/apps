@@ -1,30 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
-import {
-  CATEGORIES,
-  CatalogBundleSchema,
-  type AppEntry,
-  type CatalogBundle,
-  type CategoryId,
-  type CategoryMeta,
-} from "../schemas/catalog";
+import type { CatalogSummary, CategoryId, CategoryMeta } from "../schemas/catalog";
+import { CATEGORIES } from "../schemas/catalog";
 
-let cachedBundle: CatalogBundle | null = null;
+let cachedSummary: CatalogSummary | null = null;
 
-export function loadCatalog(): CatalogBundle {
-  if (cachedBundle) return cachedBundle;
-  const filePath = path.resolve(process.cwd(), "data/generated/catalog.json");
-  const raw = JSON.parse(fs.readFileSync(filePath, "utf8"));
-  cachedBundle = CatalogBundleSchema.parse(raw);
-  return cachedBundle;
-}
-
-export function getAllApps(): AppEntry[] {
-  return loadCatalog().apps;
-}
-
-export function getAppBySlug(slug: string): AppEntry | undefined {
-  return getAllApps().find((a) => a.slug === slug);
+export function loadSummary(): CatalogSummary {
+  if (cachedSummary) return cachedSummary;
+  const filePath = path.resolve(process.cwd(), "data/generated/summary.json");
+  cachedSummary = JSON.parse(fs.readFileSync(filePath, "utf8")) as CatalogSummary;
+  return cachedSummary;
 }
 
 export function getCategoryMeta(id: CategoryId): CategoryMeta {

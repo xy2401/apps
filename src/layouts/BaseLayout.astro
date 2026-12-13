@@ -1,4 +1,5 @@
 ---
+import { loadSummary } from "../lib/catalog";
 import "../styles/index.css";
 
 interface Props {
@@ -8,6 +9,9 @@ interface Props {
 }
 
 const { title, description, currentPath = Astro.url.pathname } = Astro.props;
+const summary = loadSummary();
+const totalWan = `${(summary.totalApps / 10000).toFixed(1)} 万+`;
+const totalFormatted = summary.totalApps.toLocaleString();
 ---
 
 <!doctype html>
@@ -49,7 +53,7 @@ const { title, description, currentPath = Astro.url.pathname } = Astro.props;
               class="nav-link"
               aria-current={currentPath.startsWith("/cli") ? "page" : undefined}
             >
-              CLI 命令大全
+              CLI 命令
             </a>
             <a
               id="nav-link-guide"
@@ -59,7 +63,17 @@ const { title, description, currentPath = Astro.url.pathname } = Astro.props;
                 currentPath.startsWith("/guide") ? "page" : undefined
               }
             >
-              正版下载防坑指南
+              下载指南
+            </a>
+            <a
+              id="nav-link-sources"
+              href="/sources"
+              class="nav-link"
+              aria-current={
+                currentPath.startsWith("/sources") ? "page" : undefined
+              }
+            >
+              数据来源
             </a>
           </nav>
         </div>
@@ -71,7 +85,7 @@ const { title, description, currentPath = Astro.url.pathname } = Astro.props;
           aria-haspopup="dialog"
           aria-controls="global-search-modal"
         >
-          <span>全站搜软件 / 命令 / 参数...</span>
+          <span>全库 {totalWan} 软件与命令检索...</span>
           <kbd class="kbd-hint">Ctrl K</kbd>
         </button>
       </div>
@@ -84,13 +98,24 @@ const { title, description, currentPath = Astro.url.pathname } = Astro.props;
     <footer class="site-footer">
       <div class="container footer-inner">
         <div>
-          <strong>软件与命令行图鉴</strong> · 只收录唯一正版官网与开源包仓库校验源（Winget · Homebrew · Flathub · tldr · Fig）
+          <strong>软件与命令行图鉴</strong> ·{" "}
+          <a href="/sources" style="text-decoration: underline;">
+            数据来源：Winget · Scoop · Homebrew · APT · DNF · Pacman · AUR · APK · Flathub · tldr · Fig
+          </a>
         </div>
-        <div>拒绝捆绑安装器 · 拒绝付费套壳李鬼站</div>
+        <div>
+          <a
+            href="https://github.com/xy2401/apps"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
       </div>
     </footer>
 
-    <!-- Global Full-Text Search Modal (Pagefind WASM + Dev JSON Fallback) -->
+    <!-- Global Instant Search Modal -->
     <div
       id="global-search-modal"
       class="search-modal-backdrop"
@@ -117,7 +142,7 @@ const { title, description, currentPath = Astro.url.pathname } = Astro.props;
             id="global-search-input"
             type="search"
             class="search-modal-input"
-            placeholder="输入软件名、命令（如 ffmpeg、tar、rg）或参数作用..."
+            placeholder={`在全部 ${totalFormatted} 款软件与命令中搜索名称、CLI 命令或描述...`}
             autocomplete="off"
           />
           <button
@@ -131,7 +156,7 @@ const { title, description, currentPath = Astro.url.pathname } = Astro.props;
         </div>
         <div id="global-search-results" class="search-modal-results">
           <div style="font-size: 0.85rem; color: var(--ink-muted); padding: 0.5rem 0;">
-            支持全文检索所有软件用途、官方下载命令、CLI 实战示例及子命令参数。
+            支持检索全量 {totalWan} 软件名称、CLI 命令、许可证协议与用途说明。
           </div>
         </div>
       </div>
@@ -139,44 +164,44 @@ const { title, description, currentPath = Astro.url.pathname } = Astro.props;
 
     <script is:inline>
       (function () {
+        const LIC_LABELS = [
+          "MIT",
+          "GPL (v2 / v3)",
+          "Apache-2.0",
+          "AGPL-3.0",
+          "MPL-2.0",
+          "BSD / ISC",
+          "LGPL",
+          "Unlicense / 公有领域",
+          "其他开源协议",
+          "免费闭源 (Freeware)",
+          "商业专有",
+          "",
+        ];
         const modal = document.getElementById("global-search-modal");
         const trigger = document.getElementById("global-search-trigger");
         const closeBtn = document.getElementById("global-search-close");
         const input = document.getElementById("global-search-input");
         const resultsEl = document.getElementById("global-search-results");
 
-        let pagefindApi = null;
-        let pagefindTried = false;
-        let fallbackItems = null;
-
-        async function ensureSearchEngine() {
-          if (pagefindApi || fallbackItems) return;
-          if (!pagefindTried) {
-            pagefindTried = true;
-            try {
-              const pfPath = "/pagefind/pagefind.js";
-              const pf = await import(pfPath);
-              await pf.init();
-              pagefindApi = pf;
-              return;
-            } catch {
-              // In `astro dev`, /pagefind/pagefind.js is generated post-build; fall back to /search-index.json
-            }
+        async function ensureTuples() {
+          if (window.__APP_ATLAS_TUPLES__) return window.__APP_ATLAS_TUPLES__;
+          if (!window.__APP_ATLAS_PROMISE__) {
+            window.__APP_ATLAS_PROMISE__ = fetch("/data/catalog-compact.json")
+              .then((r) => (r.ok ? r.json() : []))
+              .then((arr) => {
+                window.__APP_ATLAS_TUPLES__ = arr;
+                return arr;
+              })
+              .catch(() => []);
           }
-          if (!fallbackItems) {
-            try {
-              const res = await fetch("/search-index.json");
-              if (res.ok) fallbackItems = await res.json();
-            } catch {
-              fallbackItems = [];
-            }
-          }
+          return window.__APP_ATLAS_PROMISE__;
         }
 
         function openModal() {
           if (!modal) return;
           modal.hidden = false;
-          ensureSearchEngine();
+          ensureTuples();
           setTimeout(() => input && input.focus(), 20);
         }
 
@@ -208,63 +233,77 @@ const { title, description, currentPath = Astro.url.pathname } = Astro.props;
             .replace(/>/g, "&gt;");
         }
 
-        let seq = 0;
         input &&
           input.addEventListener("input", async () => {
-            const q = input.value.trim();
-            const mySeq = ++seq;
+            const q = input.value.trim().toLowerCase();
             if (!resultsEl) return;
 
             if (!q) {
               resultsEl.innerHTML =
-                '<div style="font-size:0.85rem;color:var(--ink-muted);padding:0.5rem 0;">输入关键词检索软件、正版安装命令或 CLI 参数用法...</div>';
+                '<div style="font-size:0.85rem;color:var(--ink-muted);padding:0.5rem 0;">输入关键词检索全库软件或 CLI 命令...</div>';
               return;
             }
 
-            await ensureSearchEngine();
-            if (mySeq !== seq) return;
+            const tuples = await ensureTuples();
+            const exactHits = [];
+            const prefixHits = [];
+            const subHits = [];
 
-            if (pagefindApi) {
-              const search = await pagefindApi.search(q);
-              if (mySeq !== seq) return;
-              const top = await Promise.all(
-                search.results.slice(0, 10).map((r) => r.data()),
-              );
-              if (top.length === 0) {
-                resultsEl.innerHTML =
-                  '<div style="font-size:0.88rem;color:var(--ink-muted);padding:0.5rem 0;">未找到相关结果。</div>';
-                return;
+            for (let i = 0; i < tuples.length; i++) {
+              const t = tuples[i];
+              const nameL = t[1].toLowerCase();
+              const slugL = t[0].toLowerCase();
+              const rawCli = t[8] === "=" ? t[0] : t[8];
+              const cliL = rawCli.toLowerCase();
+
+              if (nameL === q || slugL === q || (cliL && cliL === q)) {
+                exactHits.push(t);
+              } else if (
+                nameL.startsWith(q) ||
+                slugL.startsWith(q) ||
+                (cliL && cliL.startsWith(q))
+              ) {
+                if (prefixHits.length < 15) prefixHits.push(t);
+              } else if (
+                subHits.length < 15 &&
+                (nameL.includes(q) ||
+                  slugL.includes(q) ||
+                  (cliL && cliL.includes(q)) ||
+                  t[2].toLowerCase().includes(q))
+              ) {
+                subHits.push(t);
               }
-              resultsEl.innerHTML = top
-                .map(
-                  (item) =>
-                    `<a class="pf-hit-link" href="${item.url}">
-                      <div class="pf-hit-title">${escapeHtml(item.meta?.title || item.url)}</div>
-                      <div class="pf-hit-excerpt">${item.excerpt}</div>
-                    </a>`,
-                )
-                .join("");
-              return;
+
+              if (exactHits.length >= 12) break;
             }
 
-            const lower = q.toLowerCase();
-            const matches = (fallbackItems || [])
-              .filter((it) => it.keywords.includes(lower))
-              .slice(0, 10);
+            const merged = exactHits
+              .concat(prefixHits)
+              .concat(subHits)
+              .slice(0, 14);
 
-            if (matches.length === 0) {
+            if (merged.length === 0) {
               resultsEl.innerHTML =
-                '<div style="font-size:0.88rem;color:var(--ink-muted);padding:0.5rem 0;">未找到相关结果。</div>';
+                '<div style="font-size:0.88rem;color:var(--ink-muted);padding:0.5rem 0;">未找到相关软件或命令。</div>';
               return;
             }
-            resultsEl.innerHTML = matches
-              .map(
-                (it) =>
-                  `<a class="pf-hit-link" href="${it.url}">
-                    <div class="pf-hit-title">${escapeHtml(it.title)}</div>
-                    <div class="pf-hit-excerpt">${escapeHtml(it.summary)}</div>
-                  </a>`,
-              )
+
+            resultsEl.innerHTML = merged
+              .map((t) => {
+                const cliStr = t[8] === "=" ? t[0] : t[8];
+                const licStr = t[9] || LIC_LABELS[t[6]] || "";
+                const cliBadge = cliStr
+                  ? ` <span class="badge badge-cli" style="margin-left:0.35rem;">$ ${escapeHtml(cliStr)}</span>`
+                  : "";
+                const licBadge =
+                  licStr && licStr !== "未标注" && licStr !== "未标注协议"
+                    ? ` <span class="badge badge-neutral" style="margin-left:0.25rem;">${escapeHtml(licStr)}</span>`
+                    : "";
+                return `<a class="pf-hit-link" href="/app?id=${encodeURIComponent(t[0])}">
+                  <div class="pf-hit-title">${escapeHtml(t[1])}${cliBadge}${licBadge}</div>
+                  <div class="pf-hit-excerpt">${escapeHtml(t[2])}</div>
+                </a>`;
+              })
               .join("");
           });
       })();

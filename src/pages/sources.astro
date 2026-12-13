@@ -1,0 +1,517 @@
+---
+import { ExternalIcon, GitHubIcon } from "../components/PlatformIcon";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { loadSummary } from "../lib/catalog";
+
+const summary = loadSummary();
+const st = summary.sourceTotals;
+const submodules = summary.submodules ?? [];
+const rawRecordTotal = summary.totalRawRecords;
+---
+
+<BaseLayout
+  title="数据来源与全量仓库明细 — 软件与命令行图鉴"
+  description={`本站同步 9 个本地 Git 子模块与 8 个官方全量包仓库索引，扫描 ${rawRecordTotal.toLocaleString()} 条上游记录，自动折叠子包并去重合并为 ${summary.totalApps.toLocaleString()} 款软件与 CLI 词条。`}
+>
+  <article>
+    <section class="hero-section">
+      <div class="container hero-layout">
+        <div>
+          <h1 class="hero-title">十一大上游生态与全量实体合并架构</h1>
+          <p class="hero-lead">
+            本站同步 <strong>9 个本地 Git 子模块</strong>与 <strong>8 个官方原生软件源索引</strong>（覆盖 Windows、macOS 及 Debian/Ubuntu、Fedora/RHEL、Arch/AUR、Alpine、Flathub 全系 Linux 生态），扫描 <strong>{rawRecordTotal.toLocaleString()} 条</strong>原始记录，经拆分包溯源折叠与跨平台自动归并后生成 <strong>{summary.totalApps.toLocaleString()} 款</strong>独立软件与命令档案。
+          </p>
+        </div>
+
+        <div class="hero-principles" aria-label="全量入库统计">
+          <div class="principle-row">
+            <span class="principle-label">上游原始记录总扫描量</span>
+            <span class="principle-value">{rawRecordTotal.toLocaleString()} 条</span>
+          </div>
+          <div class="principle-row">
+            <span class="principle-label">子包折叠与跨端去重后词条</span>
+            <span class="principle-value">
+              {summary.totalApps.toLocaleString()} 款（{summary.shardCount} 哈希分片）
+            </span>
+          </div>
+          <div class="principle-row">
+            <span class="principle-label">直链安装包 / 版本日历</span>
+            <span class="principle-value">
+              {summary.totalInstallers.toLocaleString()} 直链 · {summary.totalReleaseHistories.toLocaleString()} 日历
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: 9 Local Git Submodules (100% Ingested) -->
+    <section class="explorer-section" style="padding-bottom: 1.5rem;">
+      <div class="container">
+        <h2 class="section-heading">一、本地 Git 子模块仓库 (`.gitmodules` · 100% 全量读取)</h2>
+        <p style="margin: -0.4rem 0 1.1rem; font-size: 0.91rem; color: var(--ink-secondary);">
+          以下 <strong>{submodules.length} 个上游仓库</strong>作为 Git 子模块直接挂载于 <code>submodules/*</code>，零限流全量解析每一个 JSON / Markdown / TypeScript 文件，并从 Scoop 子模块的完整 <code>git log</code> 提交历史自动生成 <strong>{summary.totalReleaseHistories.toLocaleString()} 款</strong>软件的 52 周版本发布热力日历：
+        </p>
+
+        <div class="ledger-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>本地子模块路径</th>
+                <th>上游 GitHub 仓库</th>
+                <th>锁定 Commit</th>
+                <th>最后提交日期</th>
+                <th>仓库文件总数</th>
+                <th>入库状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                submodules.map((sub) => (
+                  <tr>
+                    <td style="font-family: var(--font-mono); font-size: 0.8rem; white-space: nowrap;">
+                      {sub.path}
+                    </td>
+                    <td>
+                      <div style="display: flex; flex-direction: column; gap: 0.15rem;">
+                        <a
+                          href={sub.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style="display: inline-flex; align-items: center; gap: 0.3rem; font-family: var(--font-mono); font-weight: 700; color: var(--accent-primary);"
+                        >
+                          <GitHubIcon size={13} />
+                          <span>{sub.repo}</span>
+                          <ExternalIcon size={11} />
+                        </a>
+                        <span style="font-size: 0.78rem; color: var(--ink-muted);">
+                          {sub.descriptionZh}
+                        </span>
+                      </div>
+                    </td>
+                    <td style="white-space: nowrap;">
+                      <a
+                        href={`${sub.url}/commit/${sub.commitSha}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="field-tag"
+                        style="color: var(--accent-primary);"
+                        title={sub.commitSubject}
+                      >
+                        @{sub.commitSha}
+                      </a>
+                    </td>
+                    <td style="font-family: var(--font-mono); font-size: 0.8rem; white-space: nowrap;">
+                      {sub.commitDate}
+                    </td>
+                    <td style="white-space: nowrap;">
+                      <strong>{sub.totalFiles.toLocaleString()}</strong>{" "}
+                      <span style="color: var(--ink-muted); font-size: 0.8rem;">
+                        {sub.kind === "scoop-bucket"
+                          ? "个 JSON 清单"
+                          : sub.kind === "tldr"
+                            ? "份多语言命令页"
+                            : "份 TS 规范文件"}
+                      </span>
+                    </td>
+                    <td style="white-space: nowrap;">
+                      <span class="badge badge-oss">100% 全量入库</span>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: All 11 Ecosystems & Extracted Fields -->
+    <section class="explorer-section" style="padding-top: 1rem; padding-bottom: 1.5rem;">
+      <div class="container">
+        <h2 class="section-heading">二、十一大上游生态规模、折叠规则与抓取字段</h2>
+
+        <div class="sources-eco-grid">
+          <!-- 1. Winget -->
+          <div class="source-eco-card">
+            <div class="source-eco-head">
+              <h3 class="source-eco-title">1. Winget 官方全量索引 (Windows)</h3>
+              <a href="/?src=winget" class="badge badge-oss">
+                全量 {st.winget.toLocaleString()} 款 →
+              </a>
+            </div>
+            <p style="margin: 0; font-size: 0.87rem; color: var(--ink-secondary);">
+              拉取微软官方 CDN 分发的 <code>source.msix</code>，通过内置 <code>node:sqlite</code> 读取 <code>Public/index.db</code> 最新版本表：
+            </p>
+            <div class="bucket-table">
+              <div class="bucket-row">
+                <span style="font-family: var(--font-mono); font-size: 0.79rem;">
+                  cdn.winget.microsoft.com/cache/source.msix
+                </span>
+                <span><strong>{st.winget.toLocaleString()}</strong> 个唯一包 ID</span>
+              </div>
+            </div>
+            <div class="field-tags">
+              <span class="field-tag">ids.id</span>
+              <span class="field-tag">names.name</span>
+              <span class="field-tag">versions.version</span>
+              <span class="field-tag">monikers.moniker</span>
+              <span class="field-tag">commands_map</span>
+              <span class="field-tag">tags_map</span>
+            </div>
+          </div>
+
+          <!-- 2. Scoop 7 Submodules -->
+          <div class="source-eco-card">
+            <div class="source-eco-head">
+              <h3 class="source-eco-title">2. Scoop 七大官方子模块 (Windows)</h3>
+              <a href="/?src=scoop" class="badge badge-oss">
+                全量 {st.scoopTotal.toLocaleString()} 款 →
+              </a>
+            </div>
+            <p style="margin: 0; font-size: 0.87rem; color: var(--ink-secondary);">
+              全量扫描 7 个官方 Bucket 子模块下的 JSON 清单，并解析十年 Git 提交日志生成版本发布日历：
+            </p>
+            <div class="bucket-table">
+              {
+                Object.entries(st.scoopByBucket)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([repo, cnt]) => (
+                    <div class="bucket-row">
+                      <a
+                        class="bucket-repo-link"
+                        href={`https://github.com/${repo}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {repo} ↗
+                      </a>
+                      <span><strong>{cnt.toLocaleString()}</strong> 款</span>
+                    </div>
+                  ))
+              }
+            </div>
+            <div class="field-tags">
+              <span class="field-tag">version</span>
+              <span class="field-tag">homepage</span>
+              <span class="field-tag">license</span>
+              <span class="field-tag">bin / shortcuts</span>
+              <span class="field-tag">architecture.*.url</span>
+              <span class="field-tag">hash (SHA256)</span>
+              <span class="field-tag">git log 发版日期</span>
+            </div>
+          </div>
+
+          <!-- 3. Homebrew -->
+          <div class="source-eco-card">
+            <div class="source-eco-head">
+              <h3 class="source-eco-title">3. Homebrew 全量双库 (macOS / Linux)</h3>
+              <a href="/?src=homebrew" class="badge badge-oss">
+                全量 {(st.brewFormula + st.brewCask).toLocaleString()} 项 →
+              </a>
+            </div>
+            <p style="margin: 0; font-size: 0.87rem; color: var(--ink-secondary);">
+              同步 <code>formula.json</code> 与 <code>cask.json</code> 全量快照，并叠加 365 天真实用户请求安装统计库：
+            </p>
+            <div class="bucket-table">
+              <div class="bucket-row">
+                <a
+                  class="bucket-repo-link"
+                  href="https://formulae.brew.sh/api/formula.json"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Homebrew/homebrew-core ↗
+                </a>
+                <span><strong>{st.brewFormula.toLocaleString()}</strong> 款 CLI / 库配方</span>
+              </div>
+              <div class="bucket-row">
+                <a
+                  class="bucket-repo-link"
+                  href="https://formulae.brew.sh/api/cask.json"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Homebrew/homebrew-cask ↗
+                </a>
+                <span><strong>{st.brewCask.toLocaleString()}</strong> 款 macOS 桌面应用</span>
+              </div>
+            </div>
+            <div class="field-tags">
+              <span class="field-tag">name / token</span>
+              <span class="field-tag">versions.stable</span>
+              <span class="field-tag">homepage</span>
+              <span class="field-tag">license</span>
+              <span class="field-tag">url &amp; sha256</span>
+              <span class="field-tag">artifacts.binary</span>
+              <span class="field-tag">365d 安装次数</span>
+            </div>
+          </div>
+
+          <!-- 4. Debian / Ubuntu APT -->
+          <div class="source-eco-card">
+            <div class="source-eco-head">
+              <h3 class="source-eco-title">4. Debian / Ubuntu 官方源 (APT)</h3>
+              <a href="/?src=apt" class="badge badge-oss">
+                折叠后 {st.aptSourceFolded.toLocaleString()} 项 →
+              </a>
+            </div>
+            <p style="margin: 0; font-size: 0.87rem; color: var(--ink-secondary);">
+              解析 Debian <code>stable/main</code> 全量 <code>Packages.gz</code>，按上游 <code>Source</code> 字段将 <code>-dev</code>、<code>-doc</code>、<code>-dbg</code> 与动态库子包自动折叠至主包：
+            </p>
+            <div class="bucket-table">
+              <div class="bucket-row">
+                <span style="font-family: var(--font-mono); font-size: 0.78rem;">
+                  deb.debian.org/.../main/binary-amd64/Packages.gz
+                </span>
+                <span>
+                  原始 <strong>{st.aptBinaryRaw.toLocaleString()}</strong> 包 → <strong>{st.aptSourceFolded.toLocaleString()}</strong> 源项目
+                </span>
+              </div>
+            </div>
+            <div class="field-tags">
+              <span class="field-tag">Package</span>
+              <span class="field-tag">Source (子包折叠键)</span>
+              <span class="field-tag">Version</span>
+              <span class="field-tag">Section</span>
+              <span class="field-tag">Homepage</span>
+              <span class="field-tag">Tag (interface::graphical/cli)</span>
+            </div>
+          </div>
+
+          <!-- 5. Fedora / RHEL DNF -->
+          <div class="source-eco-card">
+            <div class="source-eco-head">
+              <h3 class="source-eco-title">5. Fedora / RHEL 官方源 (DNF)</h3>
+              <a href="/?src=dnf" class="badge badge-oss">
+                折叠后 {st.dnfSourceFolded.toLocaleString()} 项 →
+              </a>
+            </div>
+            <p style="margin: 0; font-size: 0.87rem; color: var(--ink-secondary);">
+              通过内置 Zstandard 解压并读取 Fedora Everything 官方 <code>primary.sqlite.zst</code> 数据库，按 <code>rpm_sourcerpm</code> 折叠 <code>-devel</code> / <code>-libs</code> 拆分包并过滤纯内部编译垫片：
+            </p>
+            <div class="bucket-table">
+              <div class="bucket-row">
+                <span style="font-family: var(--font-mono); font-size: 0.78rem;">
+                  dl.fedoraproject.org/.../Everything/.../primary.sqlite.zst
+                </span>
+                <span>
+                  原始 <strong>{st.dnfBinaryRaw.toLocaleString()}</strong> 包 → <strong>{st.dnfSourceFolded.toLocaleString()}</strong> 源项目
+                </span>
+              </div>
+            </div>
+            <div class="field-tags">
+              <span class="field-tag">name</span>
+              <span class="field-tag">rpm_sourcerpm (SRPM 折叠)</span>
+              <span class="field-tag">version-release</span>
+              <span class="field-tag">rpm_license (SPDX)</span>
+              <span class="field-tag">url</span>
+              <span class="field-tag">summary</span>
+            </div>
+          </div>
+
+          <!-- 6. Arch Linux Official Pacman -->
+          <div class="source-eco-card">
+            <div class="source-eco-head">
+              <h3 class="source-eco-title">6. Arch Linux 官方三库 (Pacman)</h3>
+              <a href="/?src=pacman" class="badge badge-oss">
+                折叠后 {st.pacmanBaseFolded.toLocaleString()} 项 →
+              </a>
+            </div>
+            <p style="margin: 0; font-size: 0.87rem; color: var(--ink-secondary);">
+              直接解析 <code>core</code>、<code>extra</code>、<code>multilib</code> 三大官方仓库 <code>.db.tar.gz</code> 归档中的 <code>desc</code> 元数据，按 <code>%BASE%</code> 聚合拆分包：
+            </p>
+            <div class="bucket-table">
+              <div class="bucket-row">
+                <span style="font-family: var(--font-mono); font-size: 0.78rem;">
+                  &#123;core,extra,multilib&#125;.db.tar.gz
+                </span>
+                <span>
+                  原始 <strong>{st.pacmanRaw.toLocaleString()}</strong> 包 → <strong>{st.pacmanBaseFolded.toLocaleString()}</strong> Base 项目
+                </span>
+              </div>
+            </div>
+            <div class="field-tags">
+              <span class="field-tag">%NAME%</span>
+              <span class="field-tag">%BASE%</span>
+              <span class="field-tag">%VERSION%</span>
+              <span class="field-tag">%URL%</span>
+              <span class="field-tag">%LICENSE%</span>
+              <span class="field-tag">%DEPENDS%</span>
+            </div>
+          </div>
+
+          <!-- 7. Arch User Repository (AUR) -->
+          <div class="source-eco-card">
+            <div class="source-eco-head">
+              <h3 class="source-eco-title">7. Arch 社区仓库 (AUR · 客观门槛过滤)</h3>
+              <a href="/?src=aur" class="badge badge-oss">
+                达标 {st.aurQualified.toLocaleString()} 项 →
+              </a>
+            </div>
+            <p style="margin: 0; font-size: 0.87rem; color: var(--ink-secondary);">
+              解析官方 <code>packages-meta-ext-v1.json.gz</code> 全量包快照：对已有跨平台软件自动挂载对应 AUR 包，对独立社区包设定客观基础门槛（<code>NumVotes ≥ 5</code> 或 <code>Popularity ≥ 0.05</code>），并将 <code>-bin</code> / <code>-git</code> 变体折叠归一：
+            </p>
+            <div class="bucket-table">
+              <div class="bucket-row">
+                <span style="font-family: var(--font-mono); font-size: 0.78rem;">
+                  aur.archlinux.org/packages-meta-ext-v1.json.gz
+                </span>
+                <span>
+                  全库 <strong>{st.aurRaw.toLocaleString()}</strong> 包 → 达标归一 <strong>{st.aurQualified.toLocaleString()}</strong> 项
+                </span>
+              </div>
+            </div>
+            <div class="field-tags">
+              <span class="field-tag">Name / PackageBase</span>
+              <span class="field-tag">NumVotes (≥5 基础门槛)</span>
+              <span class="field-tag">Popularity (≥0.05)</span>
+              <span class="field-tag">License[]</span>
+              <span class="field-tag">URL</span>
+              <span class="field-tag">Keywords[]</span>
+            </div>
+          </div>
+
+          <!-- 8. Alpine Linux APK -->
+          <div class="source-eco-card">
+            <div class="source-eco-head">
+              <h3 class="source-eco-title">8. Alpine Linux 官方源 (APK)</h3>
+              <a href="/?src=apk" class="badge badge-oss">
+                折叠后 {st.apkOriginFolded.toLocaleString()} 项 →
+              </a>
+            </div>
+            <p style="margin: 0; font-size: 0.87rem; color: var(--ink-secondary);">
+              解析 <code>main</code> 与 <code>community</code> 仓库的 <code>APKINDEX.tar.gz</code>，按 <code>o:</code> (origin) 折叠 <code>-dev</code> / <code>-doc</code> / <code>-openrc</code> 子包，并从 <code>p: cmd:*</code> 自动提取精确 CLI 可执行命令与 SPDX 许可证：
+            </p>
+            <div class="bucket-table">
+              <div class="bucket-row">
+                <span style="font-family: var(--font-mono); font-size: 0.78rem;">
+                  dl-cdn.alpinelinux.org/.../&#123;main,community&#125;/APKINDEX.tar.gz
+                </span>
+                <span>
+                  原始 <strong>{st.apkBinaryRaw.toLocaleString()}</strong> 包 → <strong>{st.apkOriginFolded.toLocaleString()}</strong> Origin 项目
+                </span>
+              </div>
+            </div>
+            <div class="field-tags">
+              <span class="field-tag">P: 包名</span>
+              <span class="field-tag">o: Origin 折叠源</span>
+              <span class="field-tag">L: 标准 SPDX 协议</span>
+              <span class="field-tag">p: cmd:* (精确 CLI 命令)</span>
+              <span class="field-tag">U: 官网</span>
+            </div>
+          </div>
+
+          <!-- 9. Flathub -->
+          <div class="source-eco-card">
+            <div class="source-eco-head">
+              <h3 class="source-eco-title">9. Flathub 跨发行版桌面源 (AppStream)</h3>
+              <a href="/?src=flathub" class="badge badge-oss">
+                全量 {st.flathub.toLocaleString()} 款 →
+              </a>
+            </div>
+            <p style="margin: 0; font-size: 0.87rem; color: var(--ink-secondary);">
+              解析官方 <code>appstream.xml.gz</code> 全量元数据流，自动提取多语言中文摘要（<code>xml:lang="zh-CN"</code>）、高清图标与界面截图：
+            </p>
+            <div class="bucket-table">
+              <div class="bucket-row">
+                <span style="font-family: var(--font-mono); font-size: 0.78rem;">
+                  dl.flathub.org/.../appstream.xml.gz
+                </span>
+                <span><strong>{st.flathub.toLocaleString()}</strong> 款桌面应用</span>
+              </div>
+            </div>
+            <div class="field-tags">
+              <span class="field-tag">id</span>
+              <span class="field-tag">name / summary (含 zh)</span>
+              <span class="field-tag">project_license</span>
+              <span class="field-tag">icon (128px)</span>
+              <span class="field-tag">screenshots</span>
+              <span class="field-tag">categories</span>
+            </div>
+          </div>
+
+          <!-- 10. tldr-pages -->
+          <div class="source-eco-card">
+            <div class="source-eco-head">
+              <h3 class="source-eco-title">10. tldr-pages 全量子模块 (CLI 示例)</h3>
+              <a href="/cli" class="badge badge-oss">
+                全量 {st.tldrUniqueCommands.toLocaleString()} 命令 →
+              </a>
+            </div>
+            <p style="margin: 0; font-size: 0.87rem; color: var(--ink-secondary);">
+              全量遍历 <code>submodules/tldr</code> 下 9 个操作系统平台目录，优先采用中文翻译页，未翻译命令自动使用英文通用页：
+            </p>
+            <div class="bucket-table">
+              <div class="bucket-row">
+                <span style="font-family: var(--font-mono); font-size: 0.79rem;">
+                  pages.zh/&#123;common,linux,osx,windows,...&#125;
+                </span>
+                <span>中文优先命中 · <strong>{st.tldrZh.toLocaleString()}</strong> 份</span>
+              </div>
+              <div class="bucket-row">
+                <span style="font-family: var(--font-mono); font-size: 0.79rem;">
+                  pages/&#123;common,linux,osx,windows,...&#125;
+                </span>
+                <span>英文补齐 · <strong>{st.tldrEn.toLocaleString()}</strong> 份</span>
+              </div>
+            </div>
+            <div class="field-tags">
+              <span class="field-tag">&gt; 命令简介</span>
+              <span class="field-tag">- 实战场景说明</span>
+              <span class="field-tag">`command &#123;&#123;arg&#125;&#125;`</span>
+            </div>
+          </div>
+
+          <!-- 11. Fig Autocomplete -->
+          <div class="source-eco-card">
+            <div class="source-eco-head">
+              <h3 class="source-eco-title">11. Fig Autocomplete 全量子模块 (参数树)</h3>
+              <a href="/?src=tldr-fig" class="badge badge-oss">
+                全量 {st.figSpecs.toLocaleString()} 规范 →
+              </a>
+            </div>
+            <p style="margin: 0; font-size: 0.87rem; color: var(--ink-secondary);">
+              全量扫描 <code>submodules/fig-autocomplete/src</code> 下所有顶级命令规范，通过 <code>esbuild + node:vm</code> 编译提取完整子命令与选项树：
+            </p>
+            <div class="bucket-table">
+              <div class="bucket-row">
+                <span style="font-family: var(--font-mono); font-size: 0.79rem;">
+                  submodules/fig-autocomplete/src/*.ts
+                </span>
+                <span>成功提取 · <strong>{st.figSpecs.toLocaleString()}</strong> 个根命令树</span>
+              </div>
+            </div>
+            <div class="field-tags">
+              <span class="field-tag">subcommands[]</span>
+              <span class="field-tag">nested subcommands</span>
+              <span class="field-tag">options[] (-f, --flag)</span>
+              <span class="field-tag">args.name</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Automatic Entity Resolution & Objective Ranking Explanation -->
+    <section class="explorer-section" style="padding-top: 1rem;">
+      <div class="container">
+        <h2 class="section-heading">三、Linux 拆分包折叠、跨平台实体归并与客观排序规则</h2>
+        <div class="sources-eco-grid">
+          <div class="source-eco-card">
+            <h3 class="source-eco-title">Linux 发行版子包溯源折叠 &amp; 跨发行版命名对齐</h3>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--ink-secondary); line-height: 1.7;">
+              传统 Linux 发行版常把一个项目拆分为主程序、头文件（<code>-dev</code> / <code>-devel</code>）、动态库（<code>lib*</code> / <code>-libs</code>）、文档（<code>-doc</code>）与服务脚本（<code>-openrc</code>）。流水线通过 <code>Source</code>（APT）、<code>rpm_sourcerpm</code>（DNF）、<code>%BASE%</code>（Pacman）与 <code>o:</code>（APK）将同源子包折叠进主词条，并自动对齐跨发行版生态前缀（如 <code>py3-*</code> / <code>python3-*</code> / <code>python-*</code>、<code>lib*-perl</code> / <code>perl-*</code>、<code>rubygem-*</code> / <code>ruby-*</code>）。
+            </p>
+          </div>
+
+          <div class="source-eco-card">
+            <h3 class="source-eco-title">100% 客观排序公式（无人工干预）</h3>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--ink-secondary); line-height: 1.7;">
+              默认综合热度完全由上游真实量化指标计算：<code>log10(Brew 365天安装量 + 1) × 26 + log10(AUR 投票数 + 1) × 11 + 命中生态数 × 12 + 支持系统数 × 10 + min(近一年发版提交数, 40) × 1.2</code>。你也可以在首页随时切换按「年安装量」、「更新频次」或「字母 A→Z」排序。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

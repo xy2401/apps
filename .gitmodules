@@ -1,0 +1,27 @@
+[submodule "submodules/scoop-main"]
+	path = submodules/scoop-main
+	url = https://github.com/ScoopInstaller/Main.git
+[submodule "submodules/scoop-extras"]
+	path = submodules/scoop-extras
+	url = https://github.com/ScoopInstaller/Extras.git
+[submodule "submodules/scoop-versions"]
+	path = submodules/scoop-versions
+	url = https://github.com/ScoopInstaller/Versions.git
+[submodule "submodules/scoop-nonportable"]
+	path = submodules/scoop-nonportable
+	url = https://github.com/ScoopInstaller/Nonportable.git
+[submodule "submodules/scoop-games"]
+	path = submodules/scoop-games
+	url = https://github.com/ScoopInstaller/Games.git
+[submodule "submodules/scoop-sysinternals"]
+	path = submodules/scoop-sysinternals
+	url = https://github.com/ScoopInstaller/Sysinternals.git
+[submodule "submodules/scoop-java"]
+	path = submodules/scoop-java
+	url = https://github.com/ScoopInstaller/Java.git
+[submodule "submodules/tldr"]
+	path = submodules/tldr
+	url = https://github.com/tldr-pages/tldr.git
+[submodule "submodules/fig-autocomplete"]
+	path = submodules/fig-autocomplete
+	url = https://github.com/withfig/autocomplete.git
